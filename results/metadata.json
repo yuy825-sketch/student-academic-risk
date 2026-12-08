@@ -1,0 +1,110 @@
+{
+  "data_url": "https://doi.org/10.24432/C5TG7T",
+  "sha256": "e47f9ee225e1ee6e69b7564e6dac7123e80b8486677fe111f351964cef5dec80",
+  "n": 395,
+  "n_at_risk": 130,
+  "school_counts": {
+    "GP": 349,
+    "MS": 46
+  },
+  "school_at_risk": {
+    "GP": 113,
+    "MS": 17
+  },
+  "corr_G1_G2": 0.8521180663648061,
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.6.1",
+    "shap": "0.48.0",
+    "lime": "0.2.0.1"
+  },
+  "python": "3.12.10",
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "splits": [
+    {
+      "setting": "pooled",
+      "seed": 0,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 1,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 2,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 3,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 4,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 5,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 6,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 7,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 8,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "pooled",
+      "seed": 9,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "example",
+      "seed": 42,
+      "train_school": null,
+      "test_school": null
+    },
+    {
+      "setting": "GP_to_MS",
+      "seed": 42,
+      "train_school": "GP",
+      "test_school": "MS"
+    },
+    {
+      "setting": "MS_to_GP",
+      "seed": 42,
+      "train_school": "MS",
+      "test_school": "GP"
+    }
+  ],
+  "elapsed_seconds": 62.02,
+  "donor_draws": 12,
+  "lime_samples": 1000,
+  "shap_background_limit": 64,
+  "protocol_sha256": "4d58b58109df0944e7a40852ae9cd821ca2c26ac767365cee72042d83530476a"
+}

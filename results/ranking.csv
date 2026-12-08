@@ -1,0 +1,79 @@
+setting,seed,variant,method,n_fields,mean_lime_r2,top3_mass,shortcut_top3,shortcut_median_rank
+pooled,0,clean,TreeSHAP,32,,0.6814647878,,
+pooled,0,clean,LIME,32,0.6950892261,0.5085490144,,
+pooled,0,clean,Forest MDI,32,,0.538769888,,
+pooled,0,shortcut,TreeSHAP,33,,0.7173152448,1,2
+pooled,0,shortcut,LIME,33,0.7669458047,0.6160848602,1,1
+pooled,0,shortcut,Forest MDI,33,,0.6264105763,1,2
+pooled,1,clean,TreeSHAP,32,,0.6727126911,,
+pooled,1,clean,LIME,32,0.6963534387,0.5252361325,,
+pooled,1,clean,Forest MDI,32,,0.5598653421,,
+pooled,1,shortcut,TreeSHAP,33,,0.7282205083,1,2
+pooled,1,shortcut,LIME,33,0.7964022621,0.6172876666,1,1
+pooled,1,shortcut,Forest MDI,33,,0.6672021086,1,2
+pooled,2,clean,TreeSHAP,32,,0.6817261854,,
+pooled,2,clean,LIME,32,0.707055061,0.5313636686,,
+pooled,2,clean,Forest MDI,32,,0.5742208356,,
+pooled,2,shortcut,TreeSHAP,33,,0.7247602302,1,2
+pooled,2,shortcut,LIME,33,0.8048993425,0.6469522188,1,1
+pooled,2,shortcut,Forest MDI,33,,0.6557112571,1,2
+pooled,3,clean,TreeSHAP,32,,0.6576722736,,
+pooled,3,clean,LIME,32,0.7012151965,0.4924408162,,
+pooled,3,clean,Forest MDI,32,,0.5383695535,,
+pooled,3,shortcut,TreeSHAP,33,,0.7198037693,0.9797979798,2
+pooled,3,shortcut,LIME,33,0.7988083844,0.6465649416,1,1
+pooled,3,shortcut,Forest MDI,33,,0.6535272155,1,1
+pooled,4,clean,TreeSHAP,32,,0.6763134177,,
+pooled,4,clean,LIME,32,0.6937479725,0.5094596638,,
+pooled,4,clean,Forest MDI,32,,0.5517502491,,
+pooled,4,shortcut,TreeSHAP,33,,0.7208898566,0.9797979798,2
+pooled,4,shortcut,LIME,33,0.7764805879,0.6056879647,1,1
+pooled,4,shortcut,Forest MDI,33,,0.6354210936,1,2
+pooled,5,clean,TreeSHAP,32,,0.6932905145,,
+pooled,5,clean,LIME,32,0.7030743354,0.5209605561,,
+pooled,5,clean,Forest MDI,32,,0.5607702538,,
+pooled,5,shortcut,TreeSHAP,33,,0.7389990687,1,2
+pooled,5,shortcut,LIME,33,0.8107802565,0.6570039605,1,1
+pooled,5,shortcut,Forest MDI,33,,0.6736730517,1,2
+pooled,6,clean,TreeSHAP,32,,0.6719108972,,
+pooled,6,clean,LIME,32,0.6945677954,0.4981481139,,
+pooled,6,clean,Forest MDI,32,,0.5268867523,,
+pooled,6,shortcut,TreeSHAP,33,,0.7141540265,1,2
+pooled,6,shortcut,LIME,33,0.7779899465,0.6277172405,1,1
+pooled,6,shortcut,Forest MDI,33,,0.6252880601,1,2
+pooled,7,clean,TreeSHAP,32,,0.6874066018,,
+pooled,7,clean,LIME,32,0.6938388447,0.4880044519,,
+pooled,7,clean,Forest MDI,32,,0.5593296159,,
+pooled,7,shortcut,TreeSHAP,33,,0.7043870001,0.9696969697,3
+pooled,7,shortcut,LIME,33,0.7635728417,0.5872380994,1,1
+pooled,7,shortcut,Forest MDI,33,,0.623631698,1,3
+pooled,8,clean,TreeSHAP,32,,0.6734445292,,
+pooled,8,clean,LIME,32,0.6936573336,0.5458012397,,
+pooled,8,clean,Forest MDI,32,,0.5379733717,,
+pooled,8,shortcut,TreeSHAP,33,,0.7102542202,0.9898989899,2
+pooled,8,shortcut,LIME,33,0.7929885668,0.6061739721,1,1
+pooled,8,shortcut,Forest MDI,33,,0.6281193474,1,2
+pooled,9,clean,TreeSHAP,32,,0.66838912,,
+pooled,9,clean,LIME,32,0.6865364417,0.4964837949,,
+pooled,9,clean,Forest MDI,32,,0.546056984,,
+pooled,9,shortcut,TreeSHAP,33,,0.7101071728,1,2
+pooled,9,shortcut,LIME,33,0.7670990796,0.6200998518,1,1
+pooled,9,shortcut,Forest MDI,33,,0.6175773796,1,2
+example,42,clean,TreeSHAP,32,,0.6683598989,,
+example,42,clean,LIME,32,0.6917867323,0.4907575391,,
+example,42,clean,Forest MDI,32,,0.5611436158,,
+example,42,shortcut,TreeSHAP,33,,0.7338356392,1,1
+example,42,shortcut,LIME,33,0.8159070618,0.6414896934,1,1
+example,42,shortcut,Forest MDI,33,,0.6552353201,1,1
+GP_to_MS,42,clean,TreeSHAP,31,,0.6809411722,,
+GP_to_MS,42,clean,LIME,31,0.6982417,0.5102093319,,
+GP_to_MS,42,clean,Forest MDI,31,,0.5577781947,,
+GP_to_MS,42,shortcut,TreeSHAP,32,,0.7449730096,1,1
+GP_to_MS,42,shortcut,LIME,32,0.8174875591,0.6439281433,1,1
+GP_to_MS,42,shortcut,Forest MDI,32,,0.6734907359,1,1
+MS_to_GP,42,clean,TreeSHAP,31,,0.5432774031,,
+MS_to_GP,42,clean,LIME,31,0.7219591827,0.4343014812,,
+MS_to_GP,42,clean,Forest MDI,31,,0.5002777622,,
+MS_to_GP,42,shortcut,TreeSHAP,32,,0.5528958968,0.9713467049,3
+MS_to_GP,42,shortcut,LIME,32,0.7712913531,0.4972047334,1,1
+MS_to_GP,42,shortcut,Forest MDI,32,,0.5097713454,1,3
