@@ -76,6 +76,23 @@ def verify(results, smoke):
     merged = pd.DataFrame(reconstructed).merge(prediction, on=FOLD, validate="one_to_one")
     np.testing.assert_allclose(merged.f1, merged.f1_check, rtol=0, atol=TOL)
 
+    orders = pd.read_csv(results / "orders.csv.gz")
+    assert not orders.duplicated(FOLD + ["method", "row"]).any()
+    assert len(orders) == len(anchors) * 3
+    split_orders = orders.ranked_fields.str.split("|")
+    assert split_orders.map(len).isin([31, 32, 33]).all()
+    assert (split_orders.map(len) == split_orders.map(lambda fields: len(set(fields)))).all()
+    orders = orders.assign(fields=split_orders)
+    for fold, observed in orders.groupby(FOLD):
+        rankings = observed.pivot(index="row", columns="method", values="fields")
+        assert not rankings.isna().any().any()
+        fold_agreement = agreement.loc[(agreement[FOLD] == fold).all(axis=1)]
+        for row in fold_agreement.itertuples(index=False):
+            left, right = rankings[row.method_a], rankings[row.method_b]
+            overlap = np.mean([len(set(a[:row.k]) & set(b[:row.k])) / row.k for a, b in zip(left, right)])
+            np.testing.assert_allclose(overlap, row.overlap, rtol=0, atol=TOL)
+    print(f"PASS: {len(orders):,} individual field orders and their overlap summaries")
+
     zero = fidelity[fidelity.k == 0]
     np.testing.assert_allclose(zero.deletion, 0, rtol=0, atol=TOL)
     np.testing.assert_allclose(zero.insertion, zero.baseline_probability, rtol=0, atol=TOL)
@@ -90,7 +107,11 @@ def compare_replay(results, reference):
     for file in ("prediction.csv", "reliance.csv", "ranking.csv", "agreement.csv", "fidelity.csv", "cases.csv.gz"):
         current, previous = (pd.read_csv(folder / file) for folder in (results, reference))
         pd.testing.assert_frame_equal(current, previous, check_exact=False, atol=TOL, rtol=0)
-    print("PASS: all six numeric tables agree with the reference replay")
+    if (reference / "orders.csv.gz").exists():
+        pd.testing.assert_frame_equal(
+            pd.read_csv(results / "orders.csv.gz"), pd.read_csv(reference / "orders.csv.gz")
+        )
+    print("PASS: shared result tables agree with the reference replay")
 
 
 def main():

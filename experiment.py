@@ -245,7 +245,7 @@ def audit_split(args):
     shortcut_rng = np.random.default_rng(2000 + spec.seed)
     data[SHORTCUT] = np.bitwise_xor(labels, shortcut_rng.random(len(labels)) < 0.10).astype(int)
     metadata = {"setting": spec.setting, "seed": spec.seed}
-    output = {name: [] for name in ("prediction", "reliance", "ranking", "agreement", "fidelity", "cases")}
+    output = {name: [] for name in ("prediction", "reliance", "ranking", "orders", "agreement", "fidelity", "cases")}
     variants = {
         "clean": fields,
         "shortcut": fields + [SHORTCUT],
@@ -293,6 +293,11 @@ def audit_split(args):
                     position = np.argmax(rank == selected_fields.index(SHORTCUT), axis=1) + 1
                     entry.update(shortcut_top3=np.mean(position <= 3), shortcut_median_rank=np.median(position))
                 output["ranking"].append(entry)
+                for source_row, score_order in zip(test_idx, rank):
+                    output["orders"].append({
+                        **identifiers, "method": method, "row": int(source_row),
+                        "ranked_fields": "|".join(selected_fields[index] for index in score_order),
+                    })
             output["agreement"].extend(
                 {**identifiers, **row} for row in compare_rankings(ranks, n_fields)
             )
@@ -343,7 +348,7 @@ def main():
     options.out.mkdir(parents=True, exist_ok=True)
     for name in outputs[0]:
         frame = pd.DataFrame(row for output in outputs for row in output[name])
-        compressed = name == "cases"
+        compressed = name in ("cases", "orders")
         path = options.out / (f"{name}.csv.gz" if compressed else f"{name}.csv")
         compression = {"method": "gzip", "mtime": 0} if compressed else None
         frame.to_csv(path, index=False, float_format="%.10g", compression=compression)

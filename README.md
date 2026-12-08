@@ -1,6 +1,6 @@
 # Three features, or ten?
 
-### Explainable AI for student academic-risk prediction · Experimental checkpoint
+### Explainable AI for student academic-risk prediction · Report and experiment checkpoint
 
 This is a local, independent reimplementation of the study described in Yue Yu's draft and progress talk. It uses the UCI mathematics data and produces a new set of audited numerical results. Differences in preprocessing, seeded draws and grouped attributions prevent a claim of exact reproduction of the original scripts.
 
@@ -27,6 +27,8 @@ Use `--workers 1` for a serial run or `--smoke --out smoke` for a single pooled 
 | `results/metadata.json` | Source digest, split settings, software versions and runtime |
 | `results/prediction.csv` | At-risk precision, recall, F1, ROC-AUC, and average precision by fitted model |
 | `results/reliance.csv` | Test-label concordance and change in predictions after flipping only the shortcut |
+| `REPORT.pdf` | Six-page conference-style report |
+| `results/orders.csv.gz` | Complete ordered raw fields per held-out case and method |
 | `results/ranking.csv` | Shortcut recovery, grouped attribution mass and LIME local fit |
 | `results/agreement.csv` | Held-out top-k overlap and complete rank correlation |
 | `results/fidelity.csv` | Deletion, insertion, insertion gap and endpoints by split, method, rank count and baseline |
@@ -34,3 +36,17 @@ Use `--workers 1` for a serial run or `--smoke --out smoke` for a single pooled 
 | `data/NOTICE.md` | Attribution, license, and SHA-256 for the source mathematics file |
 
 Pooled seeds 0–9 are the main repeated holdouts. Seed 42 is listed separately as an example. The two school-transfer runs use disjoint schools. The flagged subgroup uses the original model's predicted class. Row numbers in the case file are zero-based source indices, and rows can recur across repeated holdouts.
+
+## Rebuild the report
+
+```sh
+python paper/assets.py
+(cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex)
+```
+
+Both figures use the ten pooled holdouts. Each point represents one split. Large markers show the arithmetic mean. The plots show split variation and use no inferential interval or hypothesis test.
+
+- Figure 1A uses `prediction.csv:f1` within each variant. Figure 1B uses `ranking.csv:shortcut_top3` for the shortcut variant, one estimate per method and split.
+- Figure 2A uses the per-split difference `deletion[k=10] - deletion[k=3]` in the all-case training-row donor results. Panel B uses `insertion_abs_gap[k=3] - insertion_abs_gap[k=10]`. The two-point guide in panel A is descriptive. The size-matched random results are tabulated in `results/fidelity.csv` and discussed in the report.
+- The transfer table joins model-specific F1 from `prediction.csv` with clean TreeSHAP Top-3 donor scores in `fidelity.csv` at matched settings. `paper/values.tex` is generated from the same tables.
+- Vector PDFs and high-resolution PNGs are included in `paper/figures`.

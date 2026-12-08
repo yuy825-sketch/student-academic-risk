@@ -21,3 +21,9 @@ Implementation checks were specified before running: disjoint fit/test rows, tra
 - The local build covers 10 pooled holdouts, illustrative seed 42, and both held-out-school directions. The original project code and original pre-result record were requested but had not been received at this checkpoint.
 - The first pinned NumPy build (2.2.6) completed but issued BLAS floating-point warnings on the local Mac. The replacement pin (2.3.5) completed with runtime warnings promoted to errors. All six parsed numeric tables agreed across the two runs within 2e-9. The results in the package come from the strict run. [NumPy's macOS issue record](https://github.com/numpy/numpy/issues/28687).
 - The independent table verifier reproduced held-out F1 for the explained models and reconstructed the Top-3 and Top-10 aggregate values from the case-level evidence. Full evidence includes 13 split settings, 48 model evaluations and 47,488 case-level rows. The strict run took about 62 seconds after data loading on the local Mac.
+
+## 2026-12-07, 80% report checkpoint
+
+- The experiment now also exports each complete raw-field order. The verifier recomputes every pairwise Top-3 and Top-10 overlap from those orders. It validated 8,904 rankings, and the six earlier tables agree with the 60% evidence within 2e-9.
+- The report keeps the pooled analysis separate from the illustrative split and both held-out schools. It distinguishes the deletion contrast from the insertion reconstruction gap and shows each contrast for originally flagged cases in addition to the pooled population.
+- Evidence on the teacher's workflow comes from public practitioner guidance. The historical design remains unverified. The final analysis does not claim observed improvement in educator decisions.

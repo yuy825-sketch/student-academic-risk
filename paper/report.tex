@@ -1,0 +1,222 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=183mm,top=0.69in,bottom=0.68in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype}
+\usepackage{graphicx,booktabs,tabularx,amsmath,multicol,xcolor,fancyhdr,caption,ragged2e,needspace}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+\definecolor{navy}{HTML}{183446}
+\definecolor{muted}{HTML}{50616A}
+\definecolor{rulegray}{HTML}{C4D0D4}
+\definecolor{lightblue}{HTML}{EDF3F5}
+\setlength{\columnsep}{0.29in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\setlength{\multicolsep}{5pt}
+\setlength{\emergencystretch}{1.1em}
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted} DSCI 498 / EXPLAINABLE AI}
+\fancyhead[R]{\sffamily\footnotesize\color{muted} COURSE PROJECT / DECEMBER 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted} STUDENT ACADEMIC RISK}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted} \thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\captionsetup{hypcap=false,font=small,labelfont={bf,sf},skip=5pt,justification=raggedright,singlelinecheck=false}
+\newcommand{\paperstatus}{Report draft for technical review}
+\newcommand{\pagelead}[2]{\par\vspace*{4pt}{\small\sffamily\bfseries\color{muted}#1}\par
+  \vspace{2pt}{\LARGE\sffamily\bfseries\color{navy} #2}\par\vspace{7pt}}
+\newcommand{\topic}[1]{\par\needspace{3.5\baselineskip}\vspace{4pt}{\sffamily\bfseries\color{navy}#1}\par\nopagebreak[4]\vspace{1pt}}
+\newcommand{\pp}{\,\text{pp}}
+\newcommand{\rg}[2]{#1 to #2}
+\input{values.tex}
+\hypersetup{pdftitle={Three features, or ten?},pdfsubject={A fidelity audit of explanations for student academic risk}}
+
+\begin{document}
+
+{\small\sffamily\bfseries\color{muted}\paperstatus}\par\vspace{8pt}
+{\fontsize{37}{41}\selectfont\sffamily\bfseries\color{navy}Three features, or ten?}\par\vspace{7pt}
+{\Large\sffamily\color{muted}Testing explanations for student academic-risk prediction}\par
+\vspace{13pt}
+{\normalsize\sffamily Independent follow-up to Yue Yu's DSCI 498 project}\par
+\vspace{8pt}
+{\color{rulegray}\rule{\textwidth}{.6pt}}\par
+\vspace{4pt}
+
+\begin{multicols}{2}
+\topic{Abstract}
+A teacher reviewing a student flagged for academic support may need a short explanation. We test what that brevity costs in a random forest predicting final mathematics grades below 10 on the UCI Student Performance dataset. An outcome-derived shortcut raises mean at-risk F1 from \CleanF\% to \ShortcutF\% and flipping it changes \FlipRate\% of predicted labels across ten matched holdouts. TreeSHAP, LIME and forest impurity importance rank the shortcut among the first three fields in at least \ShapRecovery\% of held-out explanations. With training-row donor perturbations, deleting the first ten fields increases the average probability drop by only \rg{\AllDLow}{\AllDHigh} points beyond the first three, across variants and methods. Insertion tells a different part of the story. Ten fields reduce absolute reconstruction error by \rg{\AllILow}{\AllIHigh} points. Among flagged cases, deletion gains are also larger. School transfer preserves the broad ordering over random masks, with differences across the two directions. Practitioner guidance grounds the intended review workflow. The experiment measures technical fidelity and leaves educator understanding and decision quality open.
+
+\topic{1. Research question}
+For teachers and academic-support staff deciding whether to review a student for extra help, can a Top-3 feature explanation preserve the fidelity of a Top-10 explanation and improve understanding? The first part is measured here. The second part motivates the decision context. Lombrozo's experiments on causal explanation make brevity a plausible hypothesis \cite{lombrozo}; a ranking of input fields is the simpler display tested here. The study uses predictive associations in an already-fitted model.
+
+\topic{Why compare two lengths?}
+A ranked list can serve at least two distinct purposes. It can name the inputs one should inspect first when the model behaves oddly. It can also convey enough information to reconstruct the model score. If two related grades and one other signal dominate the model, the first goal can require little information. The second goal can still depend on weaker inputs left off the short list.
+
+\topic{Stakeholder and decision}
+The scenario is a teacher or support team deciding which flagged records to review and whether further context or support is warranted. Frazelle and Nagel's practitioner guide describes school teams using attendance and course performance alongside local thresholds and matching support to individual context \cite{frazelle}. The guide concerns U.S. graduation-warning practice. Its decision workflow is relevant to the scenario, while the dataset covers mathematics grades in two Portuguese schools. Tiukhova and colleagues show how learning-indicator rankings can vary across higher-education contexts \cite{tiukhova}. Those sources ground the decision and the shift question. A comparison with actual educators would be required to estimate the effect of explanation length on their decisions.
+
+\topic{Expected signals before inspection}
+Prior grades represent recent course performance, while failures and absences have plausible roles in a review. Their direction and inclusion can vary by student and by when the records are available. The artificially outcome-linked shortcut is the one controlled test of a feature with known provenance. A faithful method should reveal it when the model relies on it. The field has no role in a real support decision.
+
+\end{multicols}
+
+\newpage
+\pagelead{EXPERIMENTAL DESIGN}{One classifier, two kinds of evidence}
+
+\begin{multicols}{2}
+\topic{2. Population and prediction}
+The UCI mathematics file contains 395 observations from Gabriel Pereira (GP, 349 records) and Mousinho da Silveira (MS, 46 records). The positive class is final grade $G3<10$: 130 records (32.9\%). We exclude the final grade from all regular inputs. $G1$ and $G2$ are first- and second-period grades, respectively \cite{uci}. They support a later in-year review. The timing of observed absence counts is insufficiently precise for a claim of early deployment.
+
+Each run fits a 300-tree random forest \cite{breiman}. We keep the other scikit-learn estimator settings at their defaults, fix the random seed and take the highest-probability class, with ties assigned to the first class, 0. Ten stratified 75/25 holdouts (seeds 0--9) each train on 296 rows and test on 99. We use matched partitions for four variants: clean, planted shortcut, grades withheld, and grades plus absences withheld. A separate illustrative seed 42 and two school-transfer runs are available in the archive. The held-out school and training school are disjoint, and the school field is removed for transfer. Encoders and backgrounds come from the fitted partition.
+
+\topic{Planted ground truth}
+We create the shortcut by independently flipping the binary observed outcome with probability 0.10. This deliberately inserts the outcome into both training and evaluation inputs via a noisy copy. We evaluate two consequences: the F1 gain over matched clean fits, and the change in labels when we flip only the shortcut at test time on the same fitted forest. The latter probes model reliance. Recovery is measured separately from both by the frequency with which the shortcut appears in explained Top-3 lists.
+
+\topic{Three ranking methods}
+\textbf{TreeSHAP} computes interventional attributions for the at-risk probability with up to 64 training rows as background \cite{shap}. We sum signed contributions within each raw-feature group before ranking their magnitudes. Grouping preserves additivity of the encoded attributions.
+
+\textbf{LIME} fits a local weighted linear approximation to the same at-risk probability using 1,000 sampled neighbors per held-out record \cite{lime}. It perturbs categorical features in raw-field space, then uses the same fitted encoder. The absolute coefficients are ordered across all named fields.
+
+\textbf{Forest MDI} sums the usual mean-decrease-in-impurity importance within each field. It supplies one global order for each fit. Its inclusion tests a model-wide ranking as a compact baseline. Disagreement is expected when scoring objectives differ \cite{krishna}. Ties follow input-field order. Pairwise overlap is the shared count divided by $k$ for each record. It ignores ordering within the retained set.
+
+\columnbreak
+\topic{3. Faithfulness test}
+Each raw field is one explanation unit. All encoded columns belonging to the same field move together. Let $p_i(z)$ be the fitted probability of the class predicted on the full input $x_i$, evaluated on input $z$. The class index is fixed throughout. With $b$ a reference and $S_k$ the first $k$ fields, define $z^-_{ik}$ by inserting reference values into $x_i$ at $S_k$, and $z^+_{ik}$ by adding the same fields from $x_i$ into the reference. The two main measures, averaged over cases and draws, are
+\[
+ D_k = \mathbb{E}[p_i(x_i)-p_i(z^-_{ik})],\qquad
+ E_k = \mathbb{E}[|p_i(z^+_{ik})-p_i(x_i)|].
+\]
+$D_k$ increases when removing those fields lowers the original class score. Smaller $E_k$ means that inserting those fields brings the score closer to its full-input value. We also save the signed insertion probabilities so overshoot remains visible.
+
+The primary reference consists of 12 draws with replacement from the training rows for each case. The same draws are shared across the three ranked methods and the random comparator within a fit. Donor blocks maintain individual category validity. Mixed profiles can break dependencies between fields \cite{aas}. The sensitivity reference is the training mean in encoded space, which can also create fractional indicators. For each draw, the random comparator uses a fresh uniform ordering with the same $k$ and shares nested masks across lengths.
+
+\topic{How results are summarized}
+All pooled means weight the ten holdouts equally. We also report the subgroup of original model flags, which is defined by each model and differs across fits. A two-point reference for the magnitude of $D_{10}-D_3$ was fixed before the independent runs. It is a descriptive marker. Test records recur across holdouts, so the split cloud describes sensitivity to the partition and gives no ten-independent-sample inference. School-transfer results each come from a single trained direction.
+
+\topic{Timing and reproducibility}
+The frozen protocol records design choices before executing this implementation, with the previous draft's results already known. The supplied original materials do not establish a written pre-result protocol for the earlier work. The archive provides data checksums, versions, code and stored case-level results; it supports an independent rerun of this analysis.
+
+\end{multicols}
+
+\newpage
+\pagelead{RESULTS / MODEL RELIANCE}{A better score can hide an invalid input}
+\noindent\begin{minipage}{\textwidth}
+\centering\includegraphics[width=\textwidth]{figures/prediction_and_recovery.pdf}
+\captionof{figure}{\textbf{Prediction and shortcut recovery across ten pooled holdouts.} Each small point represents one holdout. Diamonds mark means. Panel B uses a focused percentage axis. The forest MDI list is global within each fitted forest, so its 100\% recovery reflects ten global lists rather than 990 independent local explanations.}
+\end{minipage}\par
+\vspace{9pt}
+
+\begin{multicols}{2}
+\topic{4.1 Prediction performance}
+Adding the synthetic column improves at-risk F1 by \FDelta{} percentage points on average. Paired gains across the ten reused-cohort holdouts range from \FDeltaMin{} to \FDeltaMax{} points. Mean ROC-AUC is \CleanAUC\% for the clean model and \ShortcutAUC\% for the shortcut model. On the shortcut fits, observed test-outcome agreement averages \ShortcutMatch\%. Holding the fitted classifier and all other inputs fixed, a shortcut flip changes the predicted label in \FlipRate\% of test observations and changes the at-risk probability by \FlipRisk{} points in absolute value on average. These results isolate a deliberately constructed source of dependence in the model.
+
+Removing $G1$ and $G2$ reduces mean at-risk F1 to \GradeBlindF\%. Removing absence counts too gives \GradeAbsenceBlindF\%. The corresponding ROC-AUC values are \GradeBlindAUC\% and \GradeAbsenceBlindAUC\%. The second exclusion has different effects on thresholded F1 and ranking discrimination. Both variants are timing proxies. Their reduced performance illustrates how much the original prediction setting benefits from grades already observed during the course.
+
+\topic{4.2 Agreement changes with the shortcut}
+In clean fits the average pairwise Top-3 overlap ranges from \OverlapCleanThreeLow\% to \OverlapCleanThreeHigh\%. With the shortcut it ranges from \OverlapShortThreeLow\% to \OverlapShortThreeHigh\%. The corresponding Top-10 overlap ranges are \OverlapCleanTenLow\% to \OverlapCleanTenHigh\% and \OverlapShortTenLow\% to \OverlapShortTenHigh\%. These are ranges across the three method pairs after averaging over splits. Since the sets grow while the denominator also grows, lower fractional overlap at ten can coexist with more shared fields in absolute terms.
+
+\topic{4.3 Where explanations disagree}
+All three clean rankings place $G2$ in every pooled Top-3 explanation. $G1$ likewise appears in almost every list. At the remaining positions, the methods diverge. Forest MDI places failures among its three fields in \TopMDIFailure\% of held-out records, compared with \TopShapFailure\% for TreeSHAP and \TopLimeFailure\% for LIME. Absences appear at \TopMDIAbsence\%, \TopShapAbsence\% and \TopLimeAbsence\% respectively. For MDI, these rates effectively count seed-level choices, since the same rank is assigned to every test record within a fit.
+
+The close alignment on prior grades has a plausible source. The two grades correlate at $r=0.85$ in the dataset and measure related course milestones. The next position draws on weaker evidence and on methods with different scoring objectives. Global impurity gain summarizes tree splits over the training distribution. TreeSHAP attributes a particular model score relative to its background. LIME optimizes a local fit over its sampled neighbors. Our comparison exposes that difference without identifying a unique causal role for the fields.
+
+\end{multicols}
+
+\newpage
+\pagelead{RESULTS / TECHNICAL FAITHFULNESS}{Short lists find leverage. Longer lists recover the score.}
+\noindent\begin{minipage}{\textwidth}
+\centering\includegraphics[width=\textwidth]{figures/length_tradeoff.pdf}
+\captionof{figure}{\textbf{Incremental effect of adding ranks 4--10 with training-row donors.} Panel A plots $D_{10}-D_3$. The dashed line marks a descriptive two-point reference. Panel B plots $E_3-E_{10}$, so positive values mean closer reconstruction with ten fields. Small points represent holdouts and large markers are their means. Positions within a row are offset vertically for legibility. The figure uses all cases in every pooled holdout.}
+\end{minipage}\par
+\vspace{8pt}
+
+\begin{multicols}{2}
+\topic{5.1 Deletion concentrates signal}
+For the clean model, the three ranked methods' mean Top-3 deletions range from \DCleanShapThree{} to \DCleanMDIThree{} probability points to the displayed precision. Random Top-3 deletion averages \DCleanRandThree{} points. On the shortcut fits the analogous ranked values span \DShortLimeThree{} to \DShortMDIThree{} points, with \DShortRandThree{} for random. The gap against size-matched random masks shows how much leverage the rankers concentrate near the top of their lists under these interventions.
+
+When length increases from three to ten, the average improvement is \rg{\AllDLow}{\AllDHigh} points across ranked methods and model variants. The magnitude exceeds two points in \AllExceed{} of \AllSplitMethods{} split--method--variant combinations. The plot preserves a large LIME exception on a shortcut fit. With the encoded-mean reference, the corresponding mean differences span \rg{\MeanDLow}{\MeanDHigh} points. Thus the small aggregate length penalty on deletion appears with both references, even though reference choice changes the scale of deletion and individual results can differ.
+
+\topic{5.2 Insertion rewards longer lists}
+In the clean forest, the TreeSHAP Top-3 absolute gap from the full-input score is \ICleanShapThree{} points, compared with \ICleanShapTen{} for Top-10 and \ICleanRandThree{} for random Top-3. Across all ranked methods and model variants, extending the list reduces the mean gap by \rg{\AllILow}{\AllIHigh} points with donor references. The scores of the encoded-mean Top-3 insertions exceed their full-input counterparts in \MeanInsertOvershoot{} of 60 split--method--variant means. As the model encounters mixed profiles, a larger probability can be a worse reconstruction of the original score. This is why absolute gap complements signed insertion.
+
+\topic{5.3 The review population matters}
+Within the originally flagged observations, the methods' average additional deletion drop from using ten fields spans \rg{\FlagDLow}{\FlagDHigh} points. Its magnitude exceeds two points in \FlagExceed{} of \FlagSplitMethods{} combinations; the corresponding insertion-gap reductions span \rg{\FlagILow}{\FlagIHigh} points. The larger deletion differences in this subgroup are relevant to the proposed review workflow because flagged students are the ones most likely to receive explanations. The clean and shortcut models flag overlapping but potentially different records. The contrasts here are within each fitted model and subgroup.
+
+\end{multicols}
+
+\newpage
+\pagelead{ROBUSTNESS / DECISION CONTEXT}{What changes when the school changes?}
+
+\noindent\begin{minipage}{\textwidth}
+\begin{tabularx}{\textwidth}{@{}l *{6}{>{\raggedleft\arraybackslash}X}@{}}
+\toprule
+\textbf{Direction} & \textbf{Test $n$} & \textbf{At risk} & \textbf{Clean F1 (\%)} & \textbf{Shortcut F1 (\%)} & \textbf{Clean $D_3$ (pp)} & \textbf{Clean $E_3$ (pp)}\\
+\midrule
+GP $\rightarrow$ MS & 46 & 17 & \GpMsCleanF & \GpMsShortF & \GpMsCleanDThree & \GpMsCleanIThree\\
+MS $\rightarrow$ GP & 349 & 113 & \MsGpCleanF & \MsGpShortF & \MsGpCleanDThree & \MsGpCleanIThree\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{\textbf{Predictive transfer and TreeSHAP fidelity under held-out schools.} The clean $D_3$ and $E_3$ columns use training-row donor references. Each direction has a single fit per model variant. GP is Gabriel Pereira. MS is Mousinho da Silveira.}
+\end{minipage}\par
+\vspace{10pt}
+
+\begin{multicols}{2}
+\topic{6.1 Predictive transfer}
+Training on GP and testing on MS yields clean F1 of \GpMsCleanF\%. The reverse direction yields \MsGpCleanF\%. The test populations, positive-class counts and training-set sizes all change together. The smaller school's training set contains only 46 rows, so the comparison cannot identify how much of the difference belongs to sample size or to differences in student populations and measurement. The small MS test cohort also limits precision in the other direction.
+
+The same synthetic design raises performance in both transfer directions. Since the shortcut still draws from a test outcome in either school, this apparent portability is a property of how the benchmark was constructed. The two-school comparison tests transfer in this setting. Deployment elsewhere would require new measurements at the point of decision.
+
+\topic{6.2 Explanation transfer}
+The clean TreeSHAP Top-3 deletion drop changes from \GpMsCleanDThree{} points for GP-to-MS to \MsGpCleanDThree{} for MS-to-GP. Its Top-3 insertion gap also changes, from \GpMsCleanIThree{} to \MsGpCleanIThree{} points. With ten fields, those gaps become \GpMsCleanITen{} and \MsGpCleanITen{} points. Ranked deletion still exceeds size-matched random deletion in both directions for all three methods under the donor reference. The archive contains the two model variants and all three rankers so these comparisons can be inspected. The transfer runs ask whether the explanation test continues to behave similarly under a change in cohort and training background. They do not remove the uncertainty about why the directions differ.
+
+\topic{7. Domain grounding for a teacher}
+A plausible support review starts by checking whether the inputs exist when the decision is made. If $G2$ is present, staff can inspect the period's course record and coordinate with the teacher. Earlier in the year those data are unavailable. Attendance can be a practical prompt for checking the student record and discussing context. Feature rank provides neither the circumstances behind an absence nor a prescription for intervention. The support decision brings together local resources, documented observations and the student's account, as illustrated by practitioner guidance \cite{frazelle}.
+
+Three types of evidence serve different roles here. The known provenance of the shortcut anchors the artificial ground-truth test. Timed records and educator guidance support the plausibility of a feature for review. Human decision outcomes would require observing educators completing actual review tasks. Agreement among ranking methods can help focus a technical audit, while the shortcut demonstrates how readily agreement can center on an outcome-derived field.
+
+\topic{A follow-up evaluation}
+A practical next study could present paired, de-identified records to teachers, counterbalance Top-3 and Top-10 formats, and keep the risk score and time stamp fixed. A prewritten rubric could assess whether each educator identifies the supported next action, distinguishes missing context from a known fact, and notices an invalid input. Time, confidence and agreement with an expert-reviewed decision could be recorded separately. A randomized format order would help disambiguate learning or fatigue from the effect of explanation length. The current experiments supply candidate scenarios for such a study.
+
+\end{multicols}
+
+\newpage
+\pagelead{DISCUSSION}{Where the evidence stops}
+
+\begin{multicols}{2}
+\topic{8. Failed or abandoned explanations}
+\textbf{Agreement as a validation criterion.}
+The original project used convergence as an early signal of quality. Here the planted column makes the short lists converge much more than the clean baseline. This convergence correctly describes the rankings and can coexist with a model defect. We retain overlap as a diagnostic, with intervention and provenance checks doing the validation work.
+
+\textbf{One local surrogate as a global summary.}
+The initial draft described a LIME-style ridge example for one observation. That example can illustrate one neighborhood. Ranking behavior over all held-out records is the quantity used here, and official LIME is fit separately in each case. Local surrogate coefficients depend on the sampled neighborhood and on the encoder.
+
+\textbf{High insertion confidence as proof of fidelity.}
+The encoded-mean reference can amplify the full model score when only a few fields are inserted. The absolute-gap measure treats overshoot as reconstruction error, which is the behavior a score-matching check should reveal. A comparison on the same probability scale is especially important when clean and contaminated fits have different baseline confidence.
+
+\topic{9. Limitations}
+The mathematics sample contains two schools and one cohort source. The forest is one model family. Period grades are highly predictive, and correlations between retained and replaced variables can generate unlikely mixtures under either baseline. Grouping indicator columns avoids partial categories in the donor test while leaving dependence between raw fields intact. Explanations concern the classifier and its probability output. Intervention effects, calibration under shift, educator utility and fairness across protected groups remain open.
+
+The positive control gives a clear synthetic failure mode. A real invalid proxy may be weaker, ambiguously timed or spread across several variables and consequently harder to find. Using one-shot, bidirectional transfer also makes school and sample-size effects inseparable. The 2-point line in Figure 2 is a descriptive reference selected for this test. A formal equivalence claim would require a justified margin, a sampling model and an appropriate uncertainty analysis. The observed spread across holdouts describes variation over partitions with recurring students.
+
+\topic{10. Conclusion}
+A short list can be a useful audit screen for the strongest signals in this forest. Its average deletion effect is close to that of a longer list, including when a synthetic leak is absent. When the goal is to recover the original score, or when the analysis focuses on records the model flags, length matters more. The right evaluation test follows the purpose of the explanation. Educator-facing decisions therefore remain a separate empirical question.
+
+\topic{Evidence and reproducibility}
+The source archive provides the frozen analysis plan, decision log, pinned Python environment, the original mathematics CSV distributed by UCI, and scripts for the analysis, table checks, statistics, and figures. Run the code from the archive root and rebuild the figures and numerical macros from the exported tables. The equal-weight repeated-holdout summaries use seeds 0--9. The companion seed 42 results are illustrative.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{4pt}
+\bibitem{uci} P. Cortez. \textit{Student Performance}. UCI Machine Learning Repository, 2008. \href{https://doi.org/10.24432/C5TG7T}{doi:10.24432/C5TG7T}.
+\bibitem{lombrozo} T. Lombrozo. Simplicity and probability in causal explanation. \textit{Cognitive Psychology}, 55(3):232--257, 2007. \href{https://doi.org/10.1016/j.cogpsych.2006.09.006}{doi:10.1016/j.cogpsych.2006.09.006}.
+\bibitem{frazelle} S. Frazelle and A. Nagel. \textit{A Practitioner's Guide to Implementing Early Warning Systems}. REL 2015--056, U.S. Department of Education, 2015. \href{https://files.eric.ed.gov/fulltext/ED552306.pdf}{ERIC ED552306}.
+\bibitem{tiukhova} E. Tiukhova et al. Explainable learning analytics\textnormal{:} Assessing the stability of student success prediction models by means of explainable AI. \textit{Decision Support Systems}, 182:114229, 2024. \href{https://doi.org/10.1016/j.dss.2024.114229}{doi:10.1016/j.dss.2024.114229}.
+\bibitem{breiman} L. Breiman. Random forests. \textit{Machine Learning}, 45:5--32, 2001. \href{https://doi.org/10.1023/A:1010933404324}{doi:10.1023/A:1010933404324}.
+\bibitem{shap} S. M. Lundberg and S.-I. Lee. A unified approach to interpreting model predictions. \textit{Advances in Neural Information Processing Systems}, 30, 2017. \href{https://arxiv.org/abs/1705.07874}{arXiv:1705.07874}.
+\bibitem{lime} M. T. Ribeiro, S. Singh, and C. Guestrin. Why should I trust you? Explaining the predictions of any classifier. \textit{KDD}, pp. 1135--1144, 2016. \href{https://doi.org/10.1145/2939672.2939778}{doi:10.1145/2939672.2939778}.
+\bibitem{krishna} S. Krishna et al. The disagreement problem in explainable machine learning: A practitioner's perspective. \textit{Transactions on Machine Learning Research}, 2024. \href{https://openreview.net/forum?id=jESY2WTZCe}{OpenReview}.
+\bibitem{aas} K. Aas, M. Jullum, and A. L\o land. Explaining individual predictions when features are dependent: More accurate approximations to Shapley values. \textit{Artificial Intelligence}, 298:103502, 2021. \href{https://doi.org/10.1016/j.artint.2021.103502}{doi:10.1016/j.artint.2021.103502}.
+\end{thebibliography}
+\end{multicols}
+
+\end{document}
