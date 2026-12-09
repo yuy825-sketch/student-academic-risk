@@ -33,3 +33,7 @@ Implementation checks were specified before running: disjoint fit/test rows, tra
 - In Figure 2, the largest LIME deletion-length gain in a shortcut fit prompted a post-hoc examination of the stored orders. Seed 8 leaves G1 outside the Top-3 in 89 of 99 records. The contrast is described as a case of rank instability, with no new causal inference or changed endpoint.
 - The report now makes the two limitations of replacement explicit: donor rows carry valid categories, while mixing fields between students may break joint dependencies. The main result tables are unchanged since the 80% release.
 - The oral defense reserves five minutes for the setup and five for results and interpretation. The deck uses a six-effect range summary at presentation scale. The report retains the individual holdout markers.
+
+## 2026-12-09, final run time
+
+- The 62 seconds above refers to the 60% checkpoint run. The final packaged run took 38.8 seconds, as recorded in `results/metadata.json`.
