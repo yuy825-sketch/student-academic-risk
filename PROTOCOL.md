@@ -1,4 +1,4 @@
-# Protocol
+# Decision log
 
 ## 2026-12-07, before the independent run
 
