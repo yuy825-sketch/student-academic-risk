@@ -27,3 +27,9 @@ Implementation checks were specified before running: disjoint fit/test rows, tra
 - The experiment now also exports each complete raw-field order. The verifier recomputes every pairwise Top-3 and Top-10 overlap from those orders. It validated 8,904 rankings, and the six earlier tables agree with the 60% evidence within 2e-9.
 - The report keeps the pooled analysis separate from the illustrative split and both held-out schools. It distinguishes the deletion contrast from the insertion reconstruction gap and shows each contrast for originally flagged cases in addition to the pooled population.
 - Evidence on the teacher's workflow comes from public practitioner guidance. The historical design remains unverified. The final analysis does not claim observed improvement in educator decisions.
+
+## 2026-12-07, final package
+
+- In Figure 2, the largest LIME deletion-length gain in a shortcut fit prompted a post-hoc examination of the stored orders. Seed 8 leaves G1 outside the Top-3 in 89 of 99 records. The contrast is described as a case of rank instability, with no new causal inference or changed endpoint.
+- The report now makes the two limitations of replacement explicit: donor rows carry valid categories, while mixing fields between students may break joint dependencies. The main result tables are unchanged since the 80% release.
+- The oral defense reserves five minutes for the setup and five for results and interpretation. The deck uses a six-effect range summary at presentation scale. The report retains the individual holdout markers.

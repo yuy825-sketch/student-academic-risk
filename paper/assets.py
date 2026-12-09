@@ -196,6 +196,14 @@ def write_values():
         top3 = selected.ranked_fields.str.split("|").str[:3]
         for field, tag in zip(("G2","G1","failures","absences"), ("GTwo","GOne","Failure","Absence")):
             values[f"Top{label}{tag}"] = num(100 * top3.map(lambda rank: field in rank).mean())
+    outlier = delta.loc[("all", "shortcut", "LIME"), "deletion"]
+    seed = int(outlier.idxmax())
+    lime_orders = orders.query('setting == "pooled" and variant == "shortcut" and method == "LIME" and seed == @seed')
+    g1_in_top_three = lime_orders.ranked_fields.str.split("|").str[:3].map(lambda fields: "G1" in fields)
+    values["LimeOutlierSeed"] = str(seed)
+    values["LimeOutlierGain"] = num(100 * outlier.loc[seed])
+    values["LimeOutlierMissing"] = str(int((~g1_in_top_three).sum()))
+    values["LimeOutlierN"] = str(len(lime_orders))
     for setting, tag in (("GP_to_MS","GpMs"), ("MS_to_GP","MsGp")):
         for variant, vtag in zip(VARIANTS, ("Clean","Short")):
             row = prediction.query('setting == @setting and variant == @variant').iloc[0]

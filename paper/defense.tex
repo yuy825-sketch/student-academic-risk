@@ -1,0 +1,149 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros,booktabs,tabularx,tikz}
+\definecolor{ink}{HTML}{183446}
+\definecolor{quiet}{HTML}{50616A}
+\definecolor{paper}{HTML}{F7FAFA}
+\definecolor{wash}{HTML}{E6EEF1}
+\definecolor{blue}{HTML}{2166AC}
+\definecolor{red}{HTML}{B2182B}
+\definecolor{whiteblue}{HTML}{B9D0DC}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.75cm,text margin right=0.75cm}
+\newcommand{\smallcaps}[1]{{\fontsize{8}{9}\selectfont\bfseries\color{quiet}#1}}
+\newcommand{\headline}[1]{{\fontsize{22}{25}\selectfont\bfseries\color{ink}#1}}
+\newcommand{\subline}[1]{{\fontsize{10.5}{13}\selectfont\color{quiet}#1}}
+\newcommand{\card}[3]{\begin{minipage}[t]{#1}\raggedright
+{\bfseries\color{ink}#2}\par\vspace{2.3mm}\subline{#3}\end{minipage}}
+\newcommand{\callout}[1]{\begingroup\setlength{\fboxsep}{6pt}%
+\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright\color{ink}\small #1}}\endgroup}
+\newcommand{\heading}[3]{\smallcaps{#1}\par\vspace{2mm}\headline{#2}\par\vspace{1.35mm}\subline{#3}\par\vspace{4.3mm}}
+\newcommand{\footnotechart}[1]{\vfill\hfill{\fontsize{7}{8}\selectfont\color{quiet}#1}}
+\setbeamertemplate{footline}{\ifnum\insertframenumber>1
+\hspace*{0.75cm}{\color{quiet}\scriptsize DSCI 498 / EXPLAINABLE AI}\hfill
+{\color{quiet}\scriptsize\insertframenumber\hspace*{0.75cm}}\vspace{0.25cm}\fi}
+\input{values.tex}
+\hypersetup{pdftitle={Three features, or ten? Oral defense}}
+
+\begin{document}
+
+{
+\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[plain,b]
+{\color{whiteblue}\fontsize{10}{12}\selectfont\bfseries DSCI 498 \hspace{0.25cm}/\hspace{0.25cm} ORAL DEFENSE}\par
+\vspace{4.5mm}
+{\color{white}\fontsize{35}{38}\selectfont\bfseries Three features,\\[-1mm]or ten?}\par
+\vspace{4.5mm}
+{\color{whiteblue}\large Testing explanations for student academic-risk prediction}\par
+\vspace{7mm}
+{\color{whiteblue}\rule{4.6cm}{.5pt}}\par
+\vspace{2.8mm}
+{\color{white}\small Independent follow-up to Yue Yu's project \hfill December 2026}\par
+\vspace{6mm}
+\end{frame}
+}
+
+\begin{frame}[t]
+\heading{DECISION}{A flag starts a review}{Who needs a closer look and what information could help the teacher act?}
+\vspace{2.7mm}
+\noindent\card{.30\linewidth}{Data}{395 mathematics records\par 130 final grades below 10}\hfill
+\card{.30\linewidth}{Model}{Random forest\par 300 trees per fit}\hfill
+\card{.30\linewidth}{Decision}{Teacher or support team reviews a flagged record}\par
+\vspace{8mm}
+\callout{\textbf{Timing matters.} First- and second-period grades describe work already completed. The grade-blind variants probe a less informed setting.}
+\footnotechart{UCI Student Performance dataset \hspace{3mm}/\hspace{3mm} Frazelle \& Nagel (2015)}
+\end{frame}
+
+\begin{frame}[t]
+\heading{MODEL RELIANCE}{An unavailable feature lifted F1}{The planted feature copied the outcome with a 10\% flip probability.}
+\noindent\begin{minipage}[t]{.44\linewidth}
+\smallcaps{CLEAN FIT}\par\vspace{2.2mm}
+{\color{blue}\fontsize{34}{36}\selectfont\bfseries\CleanF\%}
+\end{minipage}\hfill
+\begin{minipage}[t]{.50\linewidth}
+\smallcaps{WITH PLANTED SHORTCUT}\par\vspace{2.2mm}
+{\color{red}\fontsize{34}{36}\selectfont\bfseries\ShortcutF\%}
+\end{minipage}\par\vspace{5mm}
+\callout{\textbf{\FlipRate\%} of predicted labels changed when only the shortcut was flipped at test time. Each ranker placed the shortcut in the Top-3 on at least \ShapRecovery\% of held-out explanations.}
+\footnotechart{At-risk F1, mean of 10 matched 75/25 holdouts}
+\end{frame}
+
+\begin{frame}[t]
+\heading{EVALUATION}{What do deletion and insertion test?}{Measure the probability of the same original class throughout.}
+\noindent\begin{minipage}[t]{.46\linewidth}
+\raggedright\smallcaps{DELETION}\par\vspace{1.6mm}
+{\large\bfseries How much score disappears?}\par\vspace{2.7mm}
+\subline{Start with the actual record. Replace the first three or ten fields using a training donor. Measure the drop in probability.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}
+\raggedright\smallcaps{INSERTION}\par\vspace{1.6mm}
+{\large\bfseries How close is the score?}\par\vspace{2.7mm}
+\subline{Start with the donor. Add the first three or ten fields back. Measure the absolute gap from the actual score.}
+\end{minipage}\par\vspace{6mm}
+\callout{Random lists replace the same number of fields. Whole one-hot blocks move together.}
+\footnotechart{TreeSHAP / LIME / global forest impurity importance}
+\end{frame}
+
+\begin{frame}[t]
+\setlength{\parskip}{0pt}
+\heading{RESULT}{Ten fields recover more of the score}{Top-10 gain over Top-3, measured in percentage points of predicted probability.}
+\centering
+\begin{tikzpicture}[x=1.77cm,y=.73cm]
+  \foreach \m in {0,1,2,3,4,5} {
+    \draw[wash,line width=.65pt] (\m,.26) -- (\m,3.2);
+    \node[below,font=\small,text=quiet] at (\m,.22) {\m};
+  }
+  \node[above right=0pt,font=\small\bfseries,text=ink] at (0,3.19) {Extra deletion drop};
+  \draw[blue,line width=2pt] (\AllDLow,2.56) -- (\AllDHigh,2.56);
+  \fill[blue] (\AllDLow,2.56) circle (2.10pt) (\AllDHigh,2.56) circle (2.10pt);
+  \node[right=5pt,font=\small\bfseries,text=blue] at (\AllDHigh,2.56) {\AllDLow{}--\AllDHigh{} points};
+  \node[above right=0pt,font=\small\bfseries,text=ink] at (0,1.57) {Reduction in insertion error};
+  \draw[blue,line width=2pt] (\AllILow,.92) -- (\AllIHigh,.92);
+  \fill[blue] (\AllILow,.92) circle (2.10pt) (\AllIHigh,.92) circle (2.10pt);
+  \node[right=5pt,font=\small\bfseries,text=blue] at (\AllIHigh,.92) {\AllILow{}--\AllIHigh{} points};
+\end{tikzpicture}\par
+\footnotechart{Ranges of six split-averaged effects: 3 ranking methods and 2 model variants. See Report Figure 2 for individual holdouts.}
+\end{frame}
+
+\begin{frame}[t]
+\heading{REVIEW POPULATION}{Flags widen the deletion gap}{How often is the difference between Top-3 and Top-10 greater than 2 probability points in magnitude?}
+\noindent\begin{minipage}[t]{.45\linewidth}
+\smallcaps{ALL HELD-OUT CASES}\par\vspace{2.4mm}
+{\color{blue}\fontsize{34}{36}\selectfont\bfseries\AllExceed/{\AllSplitMethods}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\smallcaps{MODEL-FLAGGED CASES}\par\vspace{2.4mm}
+{\color{red}\fontsize{34}{36}\selectfont\bfseries\FlagExceed/{\FlagSplitMethods}}
+\end{minipage}\par\vspace{5mm}
+\callout{Each comparison uses the same fitted model and case group at both lengths. The flagged set can differ between the clean and shortcut models.}
+\footnotechart{10 overlapping holdouts \(\times\) 3 ranking methods \(\times\) 2 model variants}
+\end{frame}
+
+\begin{frame}[t]
+\heading{ROBUSTNESS}{Changing schools changes the scores}{Clean model and TreeSHAP with training-row donors.}
+\begin{tabularx}{\linewidth}{@{}l *{3}{>{\raggedleft\arraybackslash}X}@{}}
+\toprule
+\bfseries Train \(\rightarrow\) test & \bfseries Test records & \bfseries At-risk F1 & \bfseries Top-3 insertion gap \\
+\midrule
+GP \(\rightarrow\) MS & 46 & \GpMsCleanF\% & \GpMsCleanIThree{} points\\
+MS \(\rightarrow\) GP & 349 & \MsGpCleanF\% & \MsGpCleanIThree{} points\\
+\bottomrule
+\end{tabularx}\par
+\vspace{5mm}
+\callout{Training size changes as well as the school. One fit per direction leaves the source of the transfer gap unresolved.}
+\footnotechart{GP: Gabriel Pereira \hspace{3mm}/\hspace{3mm} MS: Mousinho da Silveira}
+\end{frame}
+
+\begin{frame}[t]
+\heading{CONCLUSION}{Explanation length depends on the job}{The same short list can work differently for an audit and a teacher's review.}
+\vspace{1.7mm}
+\noindent\card{.44\linewidth}{Audit the strongest inputs}{A Top-3 list catches the largest effects on average and exposes the planted shortcut.}\hfill
+\card{.48\linewidth}{Recover the original score}{Top-10 closes more of the probability gap. The deletion difference is larger among model-flagged students.}\par
+\vspace{6mm}
+\callout{To measure usefulness, compare both display lengths with educators on the same cases. Score the decisions and the time needed to make them.}
+\footnotechart{Educator decision outcomes remain unmeasured in this experiment}
+\end{frame}
+
+\end{document}

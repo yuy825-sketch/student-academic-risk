@@ -23,7 +23,7 @@
 \fancyfoot[R]{\sffamily\footnotesize\color{muted} \thepage}
 \renewcommand{\headrulewidth}{0.35pt}
 \captionsetup{hypcap=false,font=small,labelfont={bf,sf},skip=5pt,justification=raggedright,singlelinecheck=false}
-\newcommand{\paperstatus}{Report draft for technical review}
+\newcommand{\paperstatus}{Final technical report}
 \newcommand{\pagelead}[2]{\par\vspace*{4pt}{\small\sffamily\bfseries\color{muted}#1}\par
   \vspace{2pt}{\LARGE\sffamily\bfseries\color{navy} #2}\par\vspace{7pt}}
 \newcommand{\topic}[1]{\par\needspace{3.5\baselineskip}\vspace{4pt}{\sffamily\bfseries\color{navy}#1}\par\nopagebreak[4]\vspace{1pt}}
@@ -95,7 +95,7 @@ The primary reference consists of 12 draws with replacement from the training ro
 All pooled means weight the ten holdouts equally. We also report the subgroup of original model flags, which is defined by each model and differs across fits. A two-point reference for the magnitude of $D_{10}-D_3$ was fixed before the independent runs. It is a descriptive marker. Test records recur across holdouts, so the split cloud describes sensitivity to the partition and gives no ten-independent-sample inference. School-transfer results each come from a single trained direction.
 
 \topic{Timing and reproducibility}
-The frozen protocol records design choices before executing this implementation, with the previous draft's results already known. The supplied original materials do not establish a written pre-result protocol for the earlier work. The archive provides data checksums, versions, code and stored case-level results; it supports an independent rerun of this analysis.
+The frozen protocol records design choices before executing this implementation, with the previous draft's results already known. The supplied original materials do not establish a written pre-result protocol for the earlier work. The archive provides data checksums, versions, code and stored case-level results for an independent rerun.
 
 \end{multicols}
 
@@ -109,7 +109,7 @@ The frozen protocol records design choices before executing this implementation,
 
 \begin{multicols}{2}
 \topic{4.1 Prediction performance}
-Adding the synthetic column improves at-risk F1 by \FDelta{} percentage points on average. Paired gains across the ten reused-cohort holdouts range from \FDeltaMin{} to \FDeltaMax{} points. Mean ROC-AUC is \CleanAUC\% for the clean model and \ShortcutAUC\% for the shortcut model. On the shortcut fits, observed test-outcome agreement averages \ShortcutMatch\%. Holding the fitted classifier and all other inputs fixed, a shortcut flip changes the predicted label in \FlipRate\% of test observations and changes the at-risk probability by \FlipRisk{} points in absolute value on average. These results isolate a deliberately constructed source of dependence in the model.
+Adding the synthetic column improves at-risk F1 by \FDelta{} percentage points on average. Paired gains across the ten reused-cohort holdouts range from \FDeltaMin{} to \FDeltaMax{} points. Mean ROC-AUC is \CleanAUC\% for the clean model and \ShortcutAUC\% for the shortcut model. On the shortcut fits, observed test-outcome agreement averages \ShortcutMatch\%. Holding the fitted classifier and all other inputs fixed, a shortcut flip changes the predicted label in \FlipRate\% of test observations and changes the at-risk probability by \FlipRisk{} points in absolute value on average. The paired gain uses unrounded scores. The flip experiment isolates dependence on the deliberately constructed input.
 
 Removing $G1$ and $G2$ reduces mean at-risk F1 to \GradeBlindF\%. Removing absence counts too gives \GradeAbsenceBlindF\%. The corresponding ROC-AUC values are \GradeBlindAUC\% and \GradeAbsenceBlindAUC\%. The second exclusion has different effects on thresholded F1 and ranking discrimination. Both variants are timing proxies. Their reduced performance illustrates how much the original prediction setting benefits from grades already observed during the course.
 
@@ -135,13 +135,13 @@ The close alignment on prior grades has a plausible source. The two grades corre
 \topic{5.1 Deletion concentrates signal}
 For the clean model, the three ranked methods' mean Top-3 deletions range from \DCleanShapThree{} to \DCleanMDIThree{} probability points to the displayed precision. Random Top-3 deletion averages \DCleanRandThree{} points. On the shortcut fits the analogous ranked values span \DShortLimeThree{} to \DShortMDIThree{} points, with \DShortRandThree{} for random. The gap against size-matched random masks shows how much leverage the rankers concentrate near the top of their lists under these interventions.
 
-When length increases from three to ten, the average improvement is \rg{\AllDLow}{\AllDHigh} points across ranked methods and model variants. The magnitude exceeds two points in \AllExceed{} of \AllSplitMethods{} split--method--variant combinations. The plot preserves a large LIME exception on a shortcut fit. With the encoded-mean reference, the corresponding mean differences span \rg{\MeanDLow}{\MeanDHigh} points. Thus the small aggregate length penalty on deletion appears with both references, even though reference choice changes the scale of deletion and individual results can differ.
+When length increases from three to ten, the average improvement is \rg{\AllDLow}{\AllDHigh} points across ranked methods and model variants. The magnitude exceeds two points in \AllExceed{} of \AllSplitMethods{} split--method--variant combinations. One shortcut fit is especially informative. For LIME on seed \LimeOutlierSeed{}, ranks 4--10 add \LimeOutlierGain{} points of deletion drop and $G1$ is absent from the Top-3 in \LimeOutlierMissing{} of \LimeOutlierN{} records. This post-hoc check identifies an unstable feature choice. With the encoded-mean reference, the corresponding mean differences span \rg{\MeanDLow}{\MeanDHigh} points. Thus the small aggregate length penalty on deletion appears with both references, even though reference choice changes the scale of deletion and individual results can differ.
 
 \topic{5.2 Insertion rewards longer lists}
 In the clean forest, the TreeSHAP Top-3 absolute gap from the full-input score is \ICleanShapThree{} points, compared with \ICleanShapTen{} for Top-10 and \ICleanRandThree{} for random Top-3. Across all ranked methods and model variants, extending the list reduces the mean gap by \rg{\AllILow}{\AllIHigh} points with donor references. The scores of the encoded-mean Top-3 insertions exceed their full-input counterparts in \MeanInsertOvershoot{} of 60 split--method--variant means. As the model encounters mixed profiles, a larger probability can be a worse reconstruction of the original score. This is why absolute gap complements signed insertion.
 
 \topic{5.3 The review population matters}
-Within the originally flagged observations, the methods' average additional deletion drop from using ten fields spans \rg{\FlagDLow}{\FlagDHigh} points. Its magnitude exceeds two points in \FlagExceed{} of \FlagSplitMethods{} combinations; the corresponding insertion-gap reductions span \rg{\FlagILow}{\FlagIHigh} points. The larger deletion differences in this subgroup are relevant to the proposed review workflow because flagged students are the ones most likely to receive explanations. The clean and shortcut models flag overlapping but potentially different records. The contrasts here are within each fitted model and subgroup.
+Within originally flagged observations, the methods' average additional deletion drop from using ten fields spans \rg{\FlagDLow}{\FlagDHigh} points. Its magnitude exceeds two points in \FlagExceed{} of \FlagSplitMethods{} combinations, and the corresponding insertion-gap reductions span \rg{\FlagILow}{\FlagIHigh} points. The larger deletion differences in this subgroup are relevant to the proposed review workflow because flagged students are the ones most likely to receive explanations. The clean and shortcut models flag overlapping but potentially different records. The contrasts here are within each fitted model and subgroup.
 
 \end{multicols}
 
@@ -195,7 +195,7 @@ The initial draft described a LIME-style ridge example for one observation. That
 The encoded-mean reference can amplify the full model score when only a few fields are inserted. The absolute-gap measure treats overshoot as reconstruction error, which is the behavior a score-matching check should reveal. A comparison on the same probability scale is especially important when clean and contaminated fits have different baseline confidence.
 
 \topic{9. Limitations}
-The mathematics sample contains two schools and one cohort source. The forest is one model family. Period grades are highly predictive, and correlations between retained and replaced variables can generate unlikely mixtures under either baseline. Grouping indicator columns avoids partial categories in the donor test while leaving dependence between raw fields intact. Explanations concern the classifier and its probability output. Intervention effects, calibration under shift, educator utility and fairness across protected groups remain open.
+The mathematics sample contains two schools and one cohort source. The forest is one model family. Period grades are highly predictive, and correlations between retained and replaced variables can generate unlikely mixtures under either baseline. Moving indicator columns as a block preserves the encoding of each category. The resulting hybrid rows can still break dependencies between raw fields. Explanations concern the classifier and its probability output. Intervention effects, calibration under shift, educator utility and fairness across protected groups remain open.
 
 The positive control gives a clear synthetic failure mode. A real invalid proxy may be weaker, ambiguously timed or spread across several variables and consequently harder to find. Using one-shot, bidirectional transfer also makes school and sample-size effects inseparable. The 2-point line in Figure 2 is a descriptive reference selected for this test. A formal equivalence claim would require a justified margin, a sampling model and an appropriate uncertainty analysis. The observed spread across holdouts describes variation over partitions with recurring students.
 
@@ -206,7 +206,7 @@ A short list can be a useful audit screen for the strongest signals in this fore
 The source archive provides the frozen analysis plan, decision log, pinned Python environment, the original mathematics CSV distributed by UCI, and scripts for the analysis, table checks, statistics, and figures. Run the code from the archive root and rebuild the figures and numerical macros from the exported tables. The equal-weight repeated-holdout summaries use seeds 0--9. The companion seed 42 results are illustrative.
 
 \begin{thebibliography}{9}
-\small\setlength{\itemsep}{4pt}
+\small\RaggedRight\setlength{\itemsep}{4pt}
 \bibitem{uci} P. Cortez. \textit{Student Performance}. UCI Machine Learning Repository, 2008. \href{https://doi.org/10.24432/C5TG7T}{doi:10.24432/C5TG7T}.
 \bibitem{lombrozo} T. Lombrozo. Simplicity and probability in causal explanation. \textit{Cognitive Psychology}, 55(3):232--257, 2007. \href{https://doi.org/10.1016/j.cogpsych.2006.09.006}{doi:10.1016/j.cogpsych.2006.09.006}.
 \bibitem{frazelle} S. Frazelle and A. Nagel. \textit{A Practitioner's Guide to Implementing Early Warning Systems}. REL 2015--056, U.S. Department of Education, 2015. \href{https://files.eric.ed.gov/fulltext/ED552306.pdf}{ERIC ED552306}.
