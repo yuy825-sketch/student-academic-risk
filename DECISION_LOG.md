@@ -37,3 +37,4 @@ Implementation checks were specified before running: disjoint fit/test rows, tra
 ## 2026-12-09, final run time
 
 - The 62 seconds above refers to the 60% checkpoint run. The final packaged run took 38.8 seconds, as recorded in `results/metadata.json`.
+- `PROTOCOL.md` keeps its original first line ("# Decision log") because `verify_results.py` checks the file's SHA-256 against `results/metadata.json`. The file is the frozen protocol.
