@@ -28,6 +28,8 @@ Use `--workers 1` for a serial run or `--smoke --out smoke` for a single pooled 
 | `results/prediction.csv` | At-risk precision, recall, F1, ROC-AUC, and average precision by fitted model |
 | `results/reliance.csv` | Test-label concordance and change in predictions after flipping only the shortcut |
 | `REPORT.pdf` | Six-page conference-style technical report |
+| `AI-Use-Reflection.pdf` | Two-page reflection on how AI tools were used in the project |
+| `DEFENSE-SLIDES.pdf` | Slides for the oral defense |
 | `results/orders.csv.gz` | Complete ordered raw fields per held-out case and method |
 | `results/ranking.csv` | Shortcut recovery, grouped attribution mass and LIME local fit |
 | `results/agreement.csv` | Held-out top-k overlap and complete rank correlation |
